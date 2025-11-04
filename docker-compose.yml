@@ -1,0 +1,15 @@
+services:
+  app:
+    build: .
+    container_name: face_recognizer
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_KEY=${SUPABASE_KEY}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - CUDA_VISIBLE_DEVICES=-1
+    volumes:
+      - ./uploads:/app/uploads
+      - ./temp:/app/temp
+    ports:
+      - "8001:8001"
+    command: ["uv", "run", "main.py"]
