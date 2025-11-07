@@ -143,7 +143,7 @@ class FaceRecognizeService:
         
         return None, result
 
-    def add_face_template(self, student_id: int, image_path: str, is_primary: bool = True) -> Tuple[Optional[str], Optional[dict]]:
+    def add_face_template(self, student_id: int, image_path: str, is_primary: bool = True, image_url: str = None) -> Tuple[Optional[str], Optional[dict]]:
         """Add new face template for a student"""
         error, face_encoding = self.generate_face_embedding_from_image(image_path)
         if error:
@@ -151,7 +151,7 @@ class FaceRecognizeService:
             
         face_template_data = FaceTemplateCreate(
             student_id=student_id,
-            image_path=image_path,
+            image_path=image_url or image_path,  # Use Supabase URL if provided, otherwise local path
             face_encoding=face_encoding,
             is_primary=is_primary
         )

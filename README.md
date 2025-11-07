@@ -1,13 +1,14 @@
 # Face Recognition API
 
-A simplified face recognition API using FaceNet, FAISS, and Supabase for storing face templates.
+A simplified face recognition API using FaceNet, FAISS, and Supabase for storing face templates and images.
 
 ## Features
 
 - Face detection using MTCNN
 - Face encoding using FaceNet (512-dimensional embeddings)
 - Fast face recognition using FAISS indexing
-- Supabase integration for data storage
+- Supabase integration for data storage and image storage
+- Image storage in Supabase Storage bucket
 - RESTful API with FastAPI
 - Docker support
 
@@ -70,13 +71,13 @@ uv run main.py
 docker-compose up --build
 ```
 
-The API will be available at `http://127.0.0.1:8001`
+The API will be available at `http://127.0.0.1:8006`
 
 ## API Documentation
 
 Access the interactive API documentation at:
-- Swagger UI: `http://127.0.0.1:8001/docs`
-- ReDoc: `http://127.0.0.1:8001/redoc`
+- Swagger UI: `http://127.0.0.1:8006/docs`
+- ReDoc: `http://127.0.0.1:8006/redoc`
 
 ## API Endpoints
 
@@ -99,7 +100,7 @@ Access the interactive API documentation at:
 
 ### Upload and create face template:
 ```bash
-curl -X POST "http://localhost:8001/api/v1/face-templates/upload" \
+curl -X POST "http://localhost:8006/api/v1/face-templates/upload" \
   -F "file=@path/to/image.jpg" \
   -F "student_id=123" \
   -F "is_primary=true"
@@ -107,7 +108,7 @@ curl -X POST "http://localhost:8001/api/v1/face-templates/upload" \
 
 ### Recognize face:
 ```bash
-curl -X POST "http://localhost:8001/api/v1/face-templates/recognize" \
+curl -X POST "http://localhost:8006/api/v1/face-templates/recognize" \
   -F "file=@path/to/unknown_face.jpg" \
   -F "threshold=0.8"
 ```

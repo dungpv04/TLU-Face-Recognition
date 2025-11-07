@@ -11,5 +11,5 @@ services:
       - ./uploads:/app/uploads
       - ./temp:/app/temp
     ports:
-      - "8001:8001"
+      - "8006:8006"
     command: ["uv", "run", "main.py"]

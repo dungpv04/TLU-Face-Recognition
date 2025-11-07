@@ -1,4 +1,5 @@
 import os
+import uuid
 from typing import List, Dict, Any, Optional
 from pydantic_settings import BaseSettings
 from supabase import create_client, Client
@@ -156,6 +157,47 @@ class SupabaseClient:
                 if template.get('face_encoding'):
                     template['face_encoding'] = parse_pgvector_string(template['face_encoding'])
             return {"success": True, "data": data}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def upload_image_to_storage(self, file_content: bytes, content_type: str, file_extension: str) -> Dict[str, Any]:
+        """Upload image file to Supabase Storage"""
+        try:
+            # Generate unique filename
+            filename = f"{uuid.uuid4()}.{file_extension}"
+            
+            # Upload to face_image bucket
+            result = self.client.storage.from_("face_image").upload(
+                path=filename,
+                file=file_content,
+                file_options={
+                    "content-type": content_type,
+                    "upsert": False  # Don't overwrite existing files
+                }
+            )
+            
+            if result:
+                # Generate public URL
+                public_url = f"{settings.supabase_url}/storage/v1/object/public/face_image/{filename}"
+                return {
+                    "success": True, 
+                    "data": {
+                        "filename": filename,
+                        "url": public_url,
+                        "path": filename
+                    }
+                }
+            else:
+                return {"success": False, "error": "Failed to upload file"}
+                
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def delete_image_from_storage(self, filename: str) -> Dict[str, Any]:
+        """Delete image file from Supabase Storage"""
+        try:
+            result = self.client.storage.from_("face_image").remove([filename])
+            return {"success": True, "data": result}
         except Exception as e:
             return {"success": False, "error": str(e)}
 

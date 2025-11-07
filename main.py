@@ -5,4 +5,4 @@ sys.path.append(os.path.abspath("src"))  # Đảm bảo Python tìm thấy modul
 import uvicorn
 
 if __name__ == "__main__":
-    uvicorn.run(app="face_recoginze_api.app:app", host="0.0.0.0", port=8001, reload=False)
+    uvicorn.run(app="face_recoginze_api.app:app", host="0.0.0.0", port=8006, reload=False)

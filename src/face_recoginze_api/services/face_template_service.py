@@ -52,7 +52,18 @@ class FaceTemplateService:
         return result
 
     def delete_face_template(self, face_template_id: int) -> Dict[str, Any]:
-        """Delete face template"""
+        """Delete face template and associated image from storage"""
+        # First get the face template to get the image URL
+        template_result = self.repository.get_by_id(face_template_id)
+        if template_result["success"] and template_result["data"]:
+            image_path = template_result["data"].get("image_path")
+            if image_path and "face_image/" in image_path:
+                # Extract filename from URL
+                filename = image_path.split("/face_image/")[-1]
+                # Delete from storage
+                self.repository.db_client.delete_image_from_storage(filename)
+        
+        # Delete the face template record
         return self.repository.delete(face_template_id)
 
     def get_all_with_encodings(self) -> Dict[str, Any]:

@@ -34,7 +34,7 @@ RUN uv sync --frozen
 RUN mkdir -p uploads temp
 
 # Expose port
-EXPOSE 8001
+EXPOSE 8006
 
 # Run the application
 CMD ["uv", "run", "main.py"]

@@ -102,40 +102,62 @@ async def upload_and_create_face_template(
     file: UploadFile = File(...),
     db_client: SupabaseClient = Depends(get_db_client)
 ):
-    """Upload image and create face template"""
+    """Upload image to Supabase Storage and create face template"""
     if not file.content_type.startswith('image/'):
         raise HTTPException(status_code=400, detail="File must be an image")
     
-    # Create uploads directory if it doesn't exist
-    upload_dir = "uploads"
-    os.makedirs(upload_dir, exist_ok=True)
-    
-    # Generate unique filename
-    file_extension = file.filename.split('.')[-1]
-    filename = f"{uuid.uuid4()}.{file_extension}"
-    file_path = os.path.join(upload_dir, filename)
-    
-    # Save file
     try:
-        with open(file_path, "wb") as buffer:
-            content = await file.read()
-            buffer.write(content)
+        # Read file content
+        file_content = await file.read()
+        file_extension = file.filename.split('.')[-1] if file.filename else 'jpg'
+        
+        # Upload to Supabase Storage
+        upload_result = db_client.upload_image_to_storage(
+            file_content=file_content,
+            content_type=file.content_type,
+            file_extension=file_extension
+        )
+        
+        if not upload_result["success"]:
+            raise HTTPException(status_code=500, detail=f"Failed to upload image: {upload_result['error']}")
+        
+        storage_data = upload_result["data"]
+        
+        # Create temporary file for face recognition processing
+        temp_dir = "temp"
+        os.makedirs(temp_dir, exist_ok=True)
+        temp_filename = f"{uuid.uuid4()}.{file_extension}"
+        temp_path = os.path.join(temp_dir, temp_filename)
+        
+        with open(temp_path, "wb") as temp_file:
+            temp_file.write(file_content)
         
         # Create face template with face recognition
         face_service = FaceRecognizeService(db_client)
-        error, face_template = face_service.add_face_template(student_id, file_path, is_primary)
+        error, face_template = face_service.add_face_template(
+            student_id, 
+            temp_path, 
+            is_primary, 
+            image_url=storage_data["url"]
+        )
+        
+        # Clean up temporary file
+        os.remove(temp_path)
         
         if error:
-            # Clean up file if face recognition failed
-            os.remove(file_path)
+            # Clean up uploaded image from storage if face recognition failed
+            filename = storage_data["filename"]
+            db_client.delete_image_from_storage(filename)
             raise HTTPException(status_code=400, detail=error)
             
         return face_template
         
+    except HTTPException:
+        raise
     except Exception as e:
-        # Clean up file on error
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        # Clean up temporary file on error
+        if 'temp_path' in locals() and os.path.exists(temp_path):
+            os.remove(temp_path)
         raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/recognize", response_model=FaceRecognitionResult)
